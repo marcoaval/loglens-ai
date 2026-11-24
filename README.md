@@ -43,5 +43,8 @@ top to bottom assesses the entries and saves the results.
 - The API key is read at runtime (`getpass`) or from an environment variable; it is never stored in the notebook.
 - Log data is treated as untrusted; the hardened prompt resists instructions hidden in the input.
 
+## Acknowledgments
+AI helped write this README and the notes.
+
 ## License
 MIT. See the `LICENSE` file.
