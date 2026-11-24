@@ -8,3 +8,9 @@
 *.key
 .ipynb_checkpoints/
 __pycache__/
+
+# Triage results from a synthetic dataset
+!triage_results.csv
+
+# Sample dataset
+ssh_auth_log.txt

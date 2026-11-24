@@ -1,0 +1,23 @@
+title: Brute Force SSH with Privilege Escalation and Backdoor Account Creation
+status: experimental
+description: Detects a sequence of SSH brute force attempts targeting multiple system accounts (e.g., postgres, ftpuser, test, user, oracle) followed by suspicious sudo usage to read /etc/shadow and creation of a new user with UID/GID 0 (root privileges).
+logsource:
+  category: authentication
+  service: sshd
+  product: linux
+detection:
+  ssh_brute_force:
+    - 'Failed password for'
+    - 'Invalid user'
+  suspicious_accounts:
+    - 'postgres'
+    - 'ftpuser'
+    - 'test'
+    - 'user'
+    - 'oracle'
+  shadow_access:
+    - '/bin/cat /etc/shadow'
+  backdoor_user_creation:
+    - 'new user: name=svc_backdoor, UID=0, GID=0'
+  condition: (ssh_brute_force and suspicious_accounts) or shadow_access or backdoor_user_creation
+level: high

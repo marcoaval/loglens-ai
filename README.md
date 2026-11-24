@@ -1,33 +1,47 @@
 # LogLens AI
 
-**AI-powered security log analyzer.** LogLens AI reads exported Windows or macOS security/event logs, sends them in
-batches to a Qwen Coder large language model (hosted on the UTSA Compute Hub GPUStack), and classifies every entry as
-**BENIGN**, **SUSPICIOUS**, or **MALICIOUS** with a one-sentence explanation. It then produces a Markdown security
-assessment report with a risk rating, findings, and recommendations.
+An AI-powered security log triage tool. It reads security log entries and uses a coding language model
+(Qwen Coder, or any OpenAI-compatible model) to classify each entry as **BENIGN**, **SUSPICIOUS**, or
+**MALICIOUS**, with a severity (1-5) and a one-sentence reason. It processes whole log files in batch and
+generates a detection rule from what it finds.
 
-## Features
-- Loads CSV exports (Event Viewer / PowerShell `Export-Csv`) and plain-text logs (macOS `log show`)
-- Batched LLM classification with a SOC-analyst system prompt and strict JSON output
-- Validates every label and retries missed entries individually; anything unparseable is conservatively marked SUSPICIOUS for manual review
-- Confirms every MALICIOUS label with a second single-entry review before it affects the risk rating
-- Redacts SIDs, account names, user-profile paths, e-mail and IP addresses before writing the report
-- Overall risk rating plus AI-generated remediation recommendations
+## What it does
+- Classifies each log entry (BENIGN / SUSPICIOUS / MALICIOUS) with a 1-5 severity and a reason.
+- Returns validated JSON, and processes a whole log file in batch.
+- Generates a Sigma detection rule from the suspicious and malicious findings.
+- Treats log text as untrusted input and uses a hardened prompt to resist prompt injection.
 
 ## Files
 | File | Purpose |
 |---|---|
-| `LogLens_AI.ipynb` | The tool (connection, design session with Qwen Coder, analyzer code, report generation) |
-| `security_assessment_report.md` | Report generated from a real Windows event log export |
+| `LogLens_AI_v2.ipynb` | The triage tool, version 2 |
+| `triage_results.csv`, `triage_results.json` | Results for a synthetic 200-line SSH authentication log |
+| `detection_rule.txt` | Sigma rule generated from those results |
+| `LogLens_AI.ipynb` | Version 1, which writes a security assessment report |
+| `security_assessment_report.md` | Version 1 report from a Windows event log export |
+
+## Requirements
+- Python 3.9 or newer
+- The `openai` package (`pip install openai`)
+- Access to an OpenAI-compatible model endpoint
+
+## Setup
+The model endpoint and key are read from environment variables:
+
+```
+export QWEN_BASE_URL="http://your-server:8000/v1"
+export QWEN_API_KEY="your-api-key"
+```
+
+Without `QWEN_API_KEY`, the notebook asks for the key at a hidden prompt.
 
 ## Usage
-1. Connect to the UTSA network or VPN.
-2. Open `LogLens_AI.ipynb` in Jupyter and set the `GPUSTACK_API_KEY` environment variable or enter the key at the hidden prompt; it is never saved.
-3. Export a log (commands are in the notebook), upload it next to the notebook, set `LOG_PATH`, and run all cells.
+`LOG_FILE` in `LogLens_AI_v2.ipynb` names the log file (`.txt` or `.csv`, one entry per line). Running the cells
+top to bottom assesses the entries and saves the results.
 
-## Security
-- The API key is never stored in the notebook or repository.
-- Raw logs are excluded via `.gitignore`; only the redacted report is published.
-- AI classifications are a triage aid, not a verdict; findings should be verified before acting on them.
+## Security notes
+- The API key is read at runtime (`getpass`) or from an environment variable; it is never stored in the notebook.
+- Log data is treated as untrusted; the hardened prompt resists instructions hidden in the input.
 
-## Tech
-Python · OpenAI-compatible client · GPUStack · Qwen Coder · Jupyter
+## License
+MIT. See the `LICENSE` file.
