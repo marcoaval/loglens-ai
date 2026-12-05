@@ -1,0 +1,32 @@
+name: CI
+
+# On every push to main and every pull request: run the offline unit tests, then
+# a Semgrep static analysis scan. The tests use a fake model (dependency
+# injection), so they need no model server and no API key. The Semgrep step
+# reports findings without failing the build (continue-on-error).
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests (pytest)
+        run: python -m pytest -q
+
+      - name: Static analysis (Semgrep)
+        continue-on-error: true
+        run: semgrep scan --config auto

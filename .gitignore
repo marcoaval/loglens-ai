@@ -14,3 +14,4 @@ __pycache__/
 
 # Sample dataset
 ssh_auth_log.txt
+.pytest_cache/
