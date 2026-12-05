@@ -89,8 +89,5 @@ The CI workflow runs both the tests and Semgrep on every push to `main` and on e
   claims inside a log entry, and keeps the entry between data markers.
 - The model's reply is parsed as data, validated against the allowed labels, and never executed.
 
-## Acknowledgments
-AI helped write this README and the notes.
-
 ## License
 MIT. See the `LICENSE` file.
