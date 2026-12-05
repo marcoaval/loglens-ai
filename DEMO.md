@@ -1,34 +1,45 @@
 # Demo
 
-A walkthrough of LogLens AI running end to end: configuration, the command-line options, a full triage
-run with a generated Sigma rule, the unit tests, and the Semgrep scan.
+A walkthrough of LogLens AI running end to end: the command-line options, a full triage run with a
+generated Sigma rule, the unit tests, and the Semgrep scan. Each step below shows the command and a
+screenshot of its output.
 
-## Walkthrough
-1. Install the dependencies and configure the model endpoint:
-   ```
-   pip install -r requirements.txt
-   export QWEN_BASE_URL="http://your-server:8000/v1"
-   export QWEN_API_KEY="your-api-key"
-   ```
-2. List the options:
-   ```
-   python logtriage.py --help
-   ```
-3. Assess a 200-line SSH authentication log and generate a Sigma rule:
-   ```
-   python logtriage.py --input ssh_auth_log.txt --output triage_results.csv --json triage_results.json --rule sigma --rule-out detection_rule.txt
-   ```
-   The tool prints the model it connected to, the number of entries per label, and a `Wrote` line for
-   each output file.
-4. Inspect the results in `triage_results.csv` and the rule in `detection_rule.txt`.
-5. Run the offline unit tests:
-   ```
-   python -m pytest
-   ```
-6. Run the Semgrep static analysis scan:
-   ```
-   semgrep scan --config auto logtriage.py
-   ```
+## 1. Command-line options
+```
+python logtriage.py --help
+```
+![logtriage --help output](docs/demo/1_help.png)
+
+## 2. Triage a 200-line SSH authentication log and generate a Sigma rule
+The model endpoint and key come from `QWEN_BASE_URL` and `QWEN_API_KEY`.
+```
+python logtriage.py --input ssh_auth_log.txt --output triage_results.csv --json triage_results.json --rule sigma --rule-out detection_rule.txt
+```
+![Full triage run with the label summary](docs/demo/2_run.png)
+
+The run assessed 200 entries with `qwen3-coder-next`: 116 BENIGN, 74 SUSPICIOUS and 10 MALICIOUS. The
+results are in [`triage_results.csv`](triage_results.csv) and [`triage_results.json`](triage_results.json).
+
+## 3. The generated detection rule
+```
+type detection_rule.txt
+```
+![Generated Sigma rule](docs/demo/3_rule.png)
+
+The rule ([`detection_rule.txt`](detection_rule.txt)) flags SSH brute force against common service
+accounts, sudo reads of `/etc/shadow`, and new accounts created with UID 0.
+
+## 4. Unit tests
+```
+python -m pytest -v
+```
+![pytest: 9 passed](docs/demo/4_pytest.png)
+
+## 5. Static analysis
+```
+semgrep scan --config auto logtriage.py
+```
+![Semgrep: 0 findings](docs/demo/5_semgrep.png)
 
 ## What the tool does
 LogLens AI classifies every entry of a security log as benign, suspicious or malicious with a severity and
